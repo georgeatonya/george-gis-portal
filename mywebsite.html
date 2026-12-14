@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WEB GIS INFORMATION SYSTEM</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+}
+
+/* HEADER */
+header {
+    background: #123b56;
+    color: white;
+    padding: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h2 {
+    font-size: 22px;
+}
+
+/* NAVIGATION */
+nav {
+    background: #245b83;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+nav button {
+    border: none;
+    background: transparent;
+    color: white;
+    padding: 15px 20px;
+    cursor: pointer;
+}
+
+nav button:hover,
+nav button.active {
+    background: #102b45;
+}
+
+/* MAIN CONTAINER */
+.container {
+    display: flex;
+    height: calc(100vh - 135px);
+}
+
+/* LEFT PANEL */
+.left-panel {
+    width: 230px;
+    background: white;
+    padding: 15px;
+    overflow-y: auto;
+}
+
+.left-panel h3 {
+    color: #123b56;
+    margin: 15px 0;
+}
+
+.left-panel button {
+    width: 100%;
+    display: block;
+    padding: 12px;
+    margin-bottom: 8px;
+    border: none;
+    background: #edf2f5;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.left-panel button:hover {
+    background: #bce9d9;
+}
+
+/* MAP AREA */
+.map-area {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+}
+
+#map, #satelliteMap {
+    height: 100%;
+    width: 100%;
+}
+
+/* SEARCH */
+.search {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    z-index: 500;
+    background: white;
+    padding: 8px;
+    box-shadow: 0 2px 6px #777;
+}
+
+.search input {
+    padding: 9px;
+    width: 180px;
+}
+
+/* RIGHT PANEL */
+.right-panel {
+    width: 230px;
+    background: white;
+    padding: 15px;
+    overflow-y: auto;
+}
+
+.right-panel h3 {
+    color: #123b56;
+    margin: 15px 0;
+}
+
+.info {
+    background: #edf2f5;
+    padding: 12px;
+    margin-bottom: 12px;
+    border-radius: 5px;
+    line-height: 1.6;
+}
+
+/* CONTENT PAGES */
+.page {
+    display: none;
+    flex: 1;
+    padding: 30px;
+    background: white;
+    overflow-y: auto;
+}
+
+.page h2 {
+    color: #123b56;
+    margin-bottom: 20px;
+}
+
+.page h3 {
+    color: #245b83;
+    margin: 20px 0 10px;
+}
+
+.page p {
+    line-height: 1.8;
+    margin-bottom: 12px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.card {
+    background: #edf5f7;
+    padding: 20px;
+    border-left: 4px solid #159b77;
+    border-radius: 5px;
+}
+
+footer {
+    background: #123b56;
+    color: white;
+    text-align: center;
+    padding: 12px;
+}
+
+@media(max-width:800px) {
+    .container {
+        height: auto;
+        flex-wrap: wrap;
+    }
+
+    .left-panel, .right-panel {
+        width: 100%;
+    }
+
+    .map-area {
+        height: 65vh;
+        flex: 1 1 100%;
+    }
+
+    header {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>WEB GIS INFORMATION SYSTEM</h2>
+    <p>OpenStreetMap | GIS | Remote Sensing</p>
+</header>
+
+<nav>
+    <button class="active" onclick="showPage('home',this)">Home</button>
+    <button onclick="showPage('about',this)">About</button>
+    <button onclick="showPage('mapPage',this)">OpenStreetMap</button>
+    <button onclick="showPage('satellite',this)">Satellite Image</button>
+    <button onclick="showPage('contact',this)">Contact</button>
+</nav>
+
+<div class="container">
+
+<!-- LEFT PANEL -->
+<aside class="left-panel">
+
+<h3>MAP NAVIGATION</h3>
+
+<button onclick="showPage('mapPage')">🗺 OpenStreetMap</button>
+<button onclick="showPage('satellite')">🌍 Satellite View</button>
+<button onclick="resetMap()">📍 Study Area</button>
+
+<h3>FACILITY LAYERS</h3>
+
+<button onclick="loadFacilities('school')">🎓 Education Facilities</button>
+<button onclick="loadFacilities('hospital')">🏥 Health Facilities</button>
+<button onclick="loadFacilities('park')">🌳 Recreational Facilities</button>
+<button onclick="loadFacilities('marketplace')">🛒 Markets</button>
+<button onclick="loadFacilities('restaurant')">🍽 Restaurants</button>
+<button onclick="loadFacilities('bank')">🏦 Banks</button>
+<button onclick="loadFacilities('fuel')">⛽ Fuel Stations</button>
+<button onclick="loadFacilities('place_of_worship')">⛪ Religious Facilities</button>
+<button onclick="loadFacilities('all')">📌 All Facilities</button>
+
+<h3>MAP TOOLS</h3>
+
+<button onclick="clearMarkers()">Clear Markers</button>
+<button onclick="resetMap()">Reset Map</button>
+
+</aside>
+
+<!-- HOME PAGE -->
+<section id="home" class="page" style="display:block">
+
+<h2>WELCOME TO WEB GIS PORTAL</h2>
+
+<p>
+Welcome to the interactive Web Geographic Information
+System. This platform provides geographical information
+through OpenStreetMap and satellite imagery.
+</p>
+
+<p>
+The system is designed to display, visualize and explore
+different geographical features and public facilities.
+</p>
+
+<h3>AVAILABLE FACILITIES</h3>
+
+<div class="cards">
+
+<div class="card">
+<h3>Education</h3>
+<p>Schools, colleges and universities.</p>
+</div>
+
+<div class="card">
+<h3>Healthcare</h3>
+<p>Hospitals and health centres.</p>
+</div>
+
+<div class="card">
+<h3>Recreation</h3>
+<p>Parks and playgrounds.</p>
+</div>
+
+<div class="card">
+<h3>Commercial</h3>
+<p>Markets, banks and shopping facilities.</p>
+</div>
+
+</div>
+
+<h3>PROJECT OBJECTIVES</h3>
+
+<p>
+1. To display geographical information online.
+<br>2. To identify public facilities.
+<br>3. To visualize spatial distribution.
+<br>4. To support land-use planning.
+<br>5. To improve access to spatial information.
+</p>
+
+</section>
+
+<!-- ABOUT PAGE -->
+<section id="about" class="page">
+
+<h2>ABOUT THE PROJECT</h2>
+
+<p>
+This Web GIS application provides an interactive
+platform for viewing geographical data and exploring
+different facilities.
+</p>
+
+<h3>TECHNOLOGIES USED</h3>
+
+<p>HTML - Web page structure.</p>
+<p>CSS - Website design.</p>
+<p>JavaScript - Interactive functions.</p>
+<p>Leaflet - Interactive map display.</p>
+<p>OpenStreetMap - Geographical base map.</p>
+<p>Esri - Satellite imagery.</p>
+
+<h3>APPLICATIONS</h3>
+
+<p>Urban planning and development.</p>
+<p>Facility distribution analysis.</p>
+<p>Environmental management.</p>
+<p>Infrastructure planning.</p>
+
+</section>
+
+<!-- OPENSTREETMAP -->
+<section id="mapPage" class="map-area" style="display:none">
+
+<div class="search">
+<input id="searchInput" placeholder="Search a location">
+<button onclick="searchPlace()">Search</button>
+</div>
+
+<div id="map"></div>
+
+</section>
+
+<!-- SATELLITE IMAGE -->
+<section id="satellite" class="map-area" style="display:none">
+<div id="satelliteMap"></div>
+</section>
+
+<!-- CONTACT PAGE -->
+<section id="contact" class="page">
+
+<h2>CONTACT INFORMATION</h2>
+
+<p>Project: Web GIS Information System</p>
+<p>Institution: Dedan Kimathi University of Technology</p>
+<p>Department: GIS and Remote Sensing</p>
+<p>Location: Kenya</p>
+<p>Email: your-email@example.com</p>
+
+</section>
+
+<!-- RIGHT PANEL -->
+<aside class="right-panel">
+
+<h3>MAP INFORMATION</h3>
+
+<div class="info">
+<b>Project Name</b>
+<p>Web GIS Portal</p>
+</div>
+
+<div class="info">
+<b>Map Source</b>
+<p>OpenStreetMap</p>
+</div>
+
+<div class="info">
+<b>Map Technology</b>
+<p>Leaflet JavaScript</p>
+</div>
+
+<div class="info">
+<b>Study Area</b>
+<p>Eldoret, Uasin Gishu County</p>
+</div>
+
+<h3>MAP LEGEND</h3>
+
+<div class="info">
+<p>🔵 Education</p>
+<p>🔴 Healthcare</p>
+<p>🟢 Recreation</p>
+<p>🟠 Markets</p>
+<p>🟣 Restaurants</p>
+<p>⚫ Banks</p>
+<p>🟤 Fuel Stations</p>
+</div>
+
+<h3>INSTRUCTIONS</h3>
+
+<div class="info">
+Zoom in and out using the map controls.
+Click a facility marker to see its details.
+</div>
+
+</aside>
+
+</div>
+
+<footer>
+Web GIS Project | OpenStreetMap | 2026
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+// STUDY AREA: ELDORET
+const center = [0.5143,35.2698];
+
+// NORMAL OPENSTREETMAP
+const map = L.map('map').setView(center,12);
+
+L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+attribution:'© OpenStreetMap contributors'
+}).addTo(map);
+
+// SATELLITE MAP
+const satelliteMap = L.map('satelliteMap').setView(center,12);
+
+L.tileLayer(
+'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+{
+attribution:'Tiles © Esri'
+}).addTo(satelliteMap);
+
+// FACILITY MARKERS
+const markers = L.layerGroup().addTo(map);
+
+// PAGE NAVIGATION
+function showPage(id,btn) {
+
+    document.querySelectorAll('.page,.map-area')
+    .forEach(element => element.style.display='none');
+
+    document.getElementById(id).style.display='block';
+
+    if(btn) {
+        document.querySelectorAll('nav button')
+        .forEach(button => button.classList.remove('active'));
+
+        btn.classList.add('active');
+    }
+
+    setTimeout(() => {
+        if(id==='mapPage') map.invalidateSize();
+        if(id==='satellite') satelliteMap.invalidateSize();
+    },200);
+}
+
+// RESET MAP
+function resetMap() {
+    showPage('mapPage');
+    map.setView(center,12);
+}
+
+// LOAD FACILITIES
+async function loadFacilities(type) {
+
+    showPage('mapPage');
+    markers.clearLayers();
+
+    let query;
+
+    if(type==='all') {
+
+        query = `
+        [out:json][timeout:60];
+        (
+        node["amenity"](around:20000,0.5143,35.2698);
+        way["amenity"](around:20000,0.5143,35.2698);
+        relation["amenity"](around:20000,0.5143,35.2698);
+        node["leisure"](around:20000,0.5143,35.2698);
+        way["leisure"](around:20000,0.5143,35.2698);
+        );
+        out center tags;
+        `;
+
+    } else if(type==='park') {
+
+        query = `
+        [out:json][timeout:60];
+        (
+        node["leisure"="park"](around:20000,0.5143,35.2698);
+        way["leisure"="park"](around:20000,0.5143,35.2698);
+        node["leisure"="playground"](around:20000,0.5143,35.2698);
+        way["leisure"="playground"](around:20000,0.5143,35.2698);
+        );
+        out center tags;
+        `;
+
+    } else {
+
+        query = `
+        [out:json][timeout:60];
+        (
+        node["amenity"="${type}"](around:20000,0.5143,35.2698);
+        way["amenity"="${type}"](around:20000,0.5143,35.2698);
+        relation["amenity"="${type}"](around:20000,0.5143,35.2698);
+        );
+        out center tags;
+        `;
+    }
+
+    try {
+
+        const response = await fetch(
+        'https://overpass-api.de/api/interpreter',
+        {
+            method:'POST',
+            body:query
+        });
+
+        if(!response.ok) throw new Error('Server unavailable');
+
+        const data = await response.json();
+
+        data.elements.forEach(place => {
+
+            const lat = place.lat || place.center?.lat;
+            const lon = place.lon || place.center?.lon;
+
+            if(lat && lon) {
+
+                const name = place.tags.name || 'Unnamed Facility';
+
+                L.marker([lat,lon])
+                .bindPopup(
+                    '<b>'+name+'</b><br>'+
+                    'Category: '+type+
+                    '<br>Latitude: '+lat+
+                    '<br>Longitude: '+lon
+                )
+                .addTo(markers);
+            }
+        });
+
+        if(data.elements.length===0) {
+            alert('No facilities found.');
+        }
+
+        map.setView(center,12);
+
+    } catch(error) {
+
+        alert('Unable to retrieve facilities. Check internet connection.');
+        console.error(error);
+    }
+}
+
+// CLEAR MARKERS
+function clearMarkers() {
+    markers.clearLayers();
+}
+
+// SEARCH LOCATION
+async function searchPlace() {
+
+    const place = document.getElementById('searchInput').value;
+
+    if(!place) {
+        alert('Enter a location');
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+        'https://nominatim.openstreetmap.org/search?format=json&q='+
+        encodeURIComponent(place+', Kenya')
+        );
+
+        const data = await response.json();
+
+        if(data.length===0) {
+            alert('Location not found');
+            return;
+        }
+
+        const lat = Number(data[0].lat);
+        const lon = Number(data[0].lon);
+
+        map.setView([lat,lon],15);
+
+        L.marker([lat,lon])
+        .addTo(map)
+        .bindPopup(data[0].display_name)
+        .openPopup();
+
+    } catch(error) {
+        alert('Search failed');
+    }
+}
+
+</script>
+
+</body>
+</html>
