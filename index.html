@@ -471,123 +471,304 @@ function resetMap() {
     showPage('mapPage');
     map.setView(center,12);
 }
+
+/************************************************************
+ IMPROVED FACILITIES RETRIEVAL
+ GEORGE GIS PORTAL
+ DATA SOURCE: OPENSTREETMAP OVERPASS API
+ STUDY AREA: ELDORET, UASIN GISHU COUNTY
+************************************************************/
+
 async function loadFacilities(type) {
 
     showPage('mapPage');
+
+    // Clear previously displayed facilities
     markers.clearLayers();
 
+    // Search centre: Eldoret
     const lat = 0.5143;
     const lon = 35.2698;
+
+    // Search radius: 20 kilometres
     const radius = 20000;
 
-    let filter;
+    // Prepare facility filters
+    let filter = '';
 
     if (type === 'all') {
+
         filter = `
-          nwr["amenity"](around:${radius},${lat},${lon});
-          nwr["leisure"](around:${radius},${lat},${lon});
-          nwr["shop"="marketplace"](around:${radius},${lat},${lon});
+            nwr["amenity"](around:${radius},${lat},${lon});
+            nwr["leisure"](around:${radius},${lat},${lon});
+            nwr["shop"="marketplace"](around:${radius},${lat},${lon});
         `;
+
     } else if (type === 'park') {
+
         filter = `
-          nwr["leisure"~"park|playground"](around:${radius},${lat},${lon});
+            nwr["leisure"~"park|playground"]
+            (around:${radius},${lat},${lon});
         `;
+
     } else if (type === 'marketplace') {
+
         filter = `
-          nwr["shop"="marketplace"](around:${radius},${lat},${lon});
+            nwr["shop"="marketplace"]
+            (around:${radius},${lat},${lon});
         `;
+
     } else {
+
         filter = `
-          nwr["amenity"="${type}"](around:${radius},${lat},${lon});
+            nwr["amenity"="${type}"]
+            (around:${radius},${lat},${lon});
         `;
     }
 
+
+    // Construct Overpass API query
     const query = `
-      [out:json][timeout:60];
-      (
-        ${filter}
-      );
-      out center tags;
+        [out:json][timeout:45];
+
+        (
+            ${filter}
+        );
+
+        out center;
     `;
 
+
+    // Alternative Overpass API servers
     const servers = [
-      'https://overpass-api.de/api/interpreter',
-      'https://overpass.kumi.systems/api/interpreter',
-      'https://overpass.nchc.org.tw/api/interpreter'
+
+        'https://overpass-api.de/api/interpreter',
+
+        'https://overpass.kumi.systems/api/interpreter',
+
+        'https://overpass.nchc.org.tw/api/interpreter'
+
     ];
+
 
     let data = null;
     let errors = [];
 
+
+    // Try each server until one responds
     for (const server of servers) {
+
+        const controller = new AbortController();
+
+        const timeout = setTimeout(
+            () => controller.abort(),
+            50000
+        );
+
         try {
+
+            console.log('Trying facility server:', server);
+
             const response = await fetch(server, {
+
                 method: 'POST',
+
                 headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+                    'Content-Type':
+                    'application/x-www-form-urlencoded;charset=UTF-8'
                 },
-                body: new URLSearchParams({ data: query })
+
+                body: new URLSearchParams({
+                    data: query
+                }),
+
+                signal: controller.signal
+
             });
 
+
             if (!response.ok) {
-                throw new Error('HTTP ' + response.status);
+
+                throw new Error(
+                    'Server HTTP error: ' + response.status
+                );
+
             }
 
-            data = await response.json();
+
+            const resultText = await response.text();
+
+            let result;
+
+            try {
+
+                result = JSON.parse(resultText);
+
+            } catch (parseError) {
+
+                throw new Error(
+                    'Server returned invalid JSON data'
+                );
+
+            }
+
+
+            if (!Array.isArray(result.elements)) {
+
+                throw new Error(
+                    'Invalid facility data returned'
+                );
+
+            }
+
+
+            data = result;
+
+            console.log('Facility server connected:', server);
+
             break;
 
+
         } catch (error) {
-            errors.push(server + ': ' + error.message);
-            console.error(server, error);
+
+            errors.push({
+                server: server,
+                message: error.message
+            });
+
+            console.error(
+                'Facility server failed:',
+                server,
+                error
+            );
+
+        } finally {
+
+            clearTimeout(timeout);
+
         }
+
     }
 
+
+    // Stop if all servers fail
     if (!data) {
-        alert('Facility service unavailable. Check browser console for details.');
-        console.error(errors);
+
+        console.error('All facility servers failed:', errors);
+
+        alert(
+            'Unable to retrieve facilities. ' +
+            'The OpenStreetMap facility service may be unavailable. ' +
+            'Please try again later.'
+        );
+
         return;
+
     }
 
+
+    // Process retrieved facilities
     let count = 0;
 
     data.elements.forEach(place => {
 
-        const latitude = place.lat ?? place.center?.lat;
-        const longitude = place.lon ?? place.center?.lon;
+        const latitude =
+            place.lat ?? place.center?.lat;
 
-        if (latitude == null || longitude == null) return;
+        const longitude =
+            place.lon ?? place.center?.lon;
 
-        const name = place.tags?.name || 'Unnamed Facility';
 
+        // Skip facilities without coordinates
+        if (
+            latitude == null ||
+            longitude == null
+        ) {
+            return;
+        }
+
+
+        const tags = place.tags || {};
+
+        const name =
+            tags.name ||
+            tags['name:en'] ||
+            'Unnamed Facility';
+
+
+        // Identify actual facility category
+        const category =
+            tags.amenity ||
+            tags.leisure ||
+            tags.shop ||
+            type;
+
+
+        // Create popup safely
         const popup = document.createElement('div');
+
         const heading = document.createElement('b');
+
         heading.textContent = name;
 
-        const category = document.createElement('p');
-        category.textContent = 'Category: ' + type;
+        const categoryText = document.createElement('p');
 
-        const coordinates = document.createElement('p');
-        coordinates.textContent =
-            'Latitude: ' + latitude +
-            ', Longitude: ' + longitude;
+        categoryText.textContent =
+            'Category: ' + category;
 
-        popup.append(heading, category, coordinates);
+        const locationText = document.createElement('p');
 
-        L.marker([latitude, longitude])
-            .bindPopup(popup)
-            .addTo(markers);
+        locationText.textContent =
+            'Location: ' +
+            latitude.toFixed(5) +
+            ', ' +
+            longitude.toFixed(5);
+
+
+        popup.append(
+            heading,
+            categoryText,
+            locationText
+        );
+
+
+        // Add facility marker to map
+        L.marker([
+            latitude,
+            longitude
+        ])
+        .bindPopup(popup)
+        .addTo(markers);
+
 
         count++;
+
     });
 
-    map.setView(center, 12);
+
+    // Zoom to Eldoret search centre
+    map.setView([lat, lon], 12);
+
+
+    // Display results
+    console.log('Facilities retrieved:', count);
 
     if (count === 0) {
-        alert('No facilities found in this area.');
+
+        alert(
+            'No facilities were found within 20 km of Eldoret.'
+        );
+
     } else {
-        alert(count + ' facilities loaded successfully.');
+
+        console.log(
+            count + ' facilities loaded successfully.'
+        );
+
     }
+
 }
+
 
 // CLEAR MARKERS
 function clearMarkers() {
