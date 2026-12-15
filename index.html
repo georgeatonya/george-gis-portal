@@ -1,545 +1,871 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WEB GIS INFORMATION SYSTEM</title>
 
+<title>George GIS Portal</title>
+
+<!-- Leaflet CSS -->
 <link rel="stylesheet"
 href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
+
+/* GENERAL PAGE DESIGN */
+
 * {
-    margin: 0;
-    padding: 0;
     box-sizing: border-box;
 }
 
 body {
+    margin: 0;
     font-family: Arial, sans-serif;
-    background: #f4f6f8;
+    background: #f1f5f9;
+    color: #1e293b;
 }
 
-/* HEADER */
 header {
-    background: #123b56;
+    background: #123b50;
     color: white;
     padding: 18px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
 header h2 {
+    margin: 0;
     font-size: 22px;
 }
 
-/* NAVIGATION */
-nav {
-    background: #245b83;
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
+header span {
+    font-size: 14px;
 }
 
-nav button {
-    border: none;
-    background: transparent;
-    color: white;
-    padding: 15px 20px;
-    cursor: pointer;
-}
+/* MAIN LAYOUT */
 
-nav button:hover,
-nav button.active {
-    background: #102b45;
-}
-
-/* MAIN CONTAINER */
 .container {
-    display: flex;
-    height: calc(100vh - 135px);
+    display: grid;
+    grid-template-columns: 220px 1fr 220px;
+    height: calc(100vh - 65px);
+    min-height: 500px;
 }
 
-/* LEFT PANEL */
-.left-panel {
-    width: 230px;
-    background: white;
+.sidebar {
     padding: 15px;
     overflow-y: auto;
+    background: white;
 }
 
-.left-panel h3 {
-    color: #123b56;
-    margin: 15px 0;
+.sidebar h3 {
+    color: #123b50;
+    margin-top: 8px;
 }
 
-.left-panel button {
-    width: 100%;
+.sidebar button {
     display: block;
+    width: 100%;
     padding: 12px;
-    margin-bottom: 8px;
+    margin: 8px 0;
     border: none;
-    background: #edf2f5;
-    text-align: left;
-    cursor: pointer;
     border-radius: 5px;
+    background: #e8eef2;
+    color: #123b50;
+    cursor: pointer;
+    text-align: left;
+    font-size: 14px;
 }
 
-.left-panel button:hover {
-    background: #bce9d9;
+.sidebar button:hover {
+    background: #b8e6d8;
 }
 
-/* MAP AREA */
-.map-area {
-    flex: 1;
-    min-width: 0;
-    position: relative;
+.sidebar button:disabled {
+    opacity: 0.6;
+    cursor: wait;
 }
 
-#map, #satelliteMap {
+/* MAP */
+
+#map {
     height: 100%;
     width: 100%;
+    z-index: 1;
 }
 
-/* SEARCH */
-.search {
+.map-area {
+    position: relative;
+    min-width: 0;
+}
+
+/* SEARCH BAR */
+
+.search-container {
     position: absolute;
     top: 15px;
-    left: 15px;
+    left: 50%;
+    transform: translateX(-50%);
     z-index: 500;
-    background: white;
-    padding: 8px;
-    box-shadow: 0 2px 6px #777;
+    display: flex;
+    width: min(90%, 450px);
+    gap: 5px;
 }
 
-.search input {
-    padding: 9px;
-    width: 180px;
-}
-
-/* RIGHT PANEL */
-.right-panel {
-    width: 230px;
-    background: white;
-    padding: 15px;
-    overflow-y: auto;
-}
-
-.right-panel h3 {
-    color: #123b56;
-    margin: 15px 0;
-}
-
-.info {
-    background: #edf2f5;
-    padding: 12px;
-    margin-bottom: 12px;
-    border-radius: 5px;
-    line-height: 1.6;
-}
-
-/* CONTENT PAGES */
-.page {
-    display: none;
+.search-container input {
     flex: 1;
-    padding: 30px;
-    background: white;
-    overflow-y: auto;
-}
-
-.page h2 {
-    color: #123b56;
-    margin-bottom: 20px;
-}
-
-.page h3 {
-    color: #245b83;
-    margin: 20px 0 10px;
-}
-
-.page p {
-    line-height: 1.8;
-    margin-bottom: 12px;
-}
-
-.cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
-    gap: 15px;
-    margin-top: 20px;
-}
-
-.card {
-    background: #edf5f7;
-    padding: 20px;
-    border-left: 4px solid #159b77;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #aaa;
     border-radius: 5px;
+}
+
+.search-container button {
+    padding: 10px 14px;
+    border: none;
+    background: #123b50;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* INFORMATION CARDS */
+
+.info-card {
+    background: #edf2f5;
+    padding: 13px;
+    margin-bottom: 12px;
+    border-radius: 5px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.info-card strong {
+    display: block;
+    margin-bottom: 7px;
+}
+
+#status {
+    font-size: 13px;
+    color: #176044;
+    padding: 10px;
+    background: #e5f5ec;
+    border-radius: 5px;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+
+.legend-item {
+    padding: 7px;
+    font-size: 13px;
 }
 
 footer {
-    background: #123b56;
+    background: #123b50;
     color: white;
-    text-align: center;
     padding: 12px;
+    text-align: center;
+    font-size: 12px;
 }
 
-@media(max-width:800px) {
+/* MOBILE DESIGN */
+
+@media(max-width: 850px) {
+
     .container {
-        height: auto;
-        flex-wrap: wrap;
+        grid-template-columns: 150px 1fr;
     }
 
-    .left-panel, .right-panel {
-        width: 100%;
+    .right-sidebar {
+        display: none;
+    }
+
+    header h2 {
+        font-size: 17px;
+    }
+
+}
+
+@media(max-width: 550px) {
+
+    .container {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+    }
+
+    .left-sidebar {
+        order: 2;
+        max-height: 280px;
     }
 
     .map-area {
+        order: 1;
         height: 65vh;
-        flex: 1 1 100%;
+        min-height: 400px;
+    }
+
+    .right-sidebar {
+        display: block;
+        order: 3;
     }
 
     header {
-        flex-direction: column;
-        gap: 10px;
+        padding: 12px;
     }
+
 }
+
 </style>
 </head>
 
 <body>
 
+<!-- HEADER -->
+
 <header>
-    <h2>WEB GIS INFORMATION SYSTEM</h2>
-    <p>OpenStreetMap | GIS | Remote Sensing</p>
+
+    <h2>GEORGE GIS INFORMATION SYSTEM</h2>
+
+    <span>
+        OpenStreetMap | GIS | Remote Sensing
+    </span>
+
 </header>
 
-<nav>
-    <button class="active" onclick="showPage('home',this)">Home</button>
-    <button onclick="showPage('about',this)">About</button>
-    <button onclick="showPage('mapPage',this)">OpenStreetMap</button>
-    <button onclick="showPage('satellite',this)">Satellite Image</button>
-    <button onclick="showPage('contact',this)">Contact</button>
-</nav>
+
+<!-- MAIN CONTAINER -->
 
 <div class="container">
 
-<!-- LEFT PANEL -->
-<aside class="left-panel">
 
-<h3>MAP NAVIGATION</h3>
+<!-- LEFT NAVIGATION PANEL -->
 
-<button onclick="showPage('mapPage')">🗺 OpenStreetMap</button>
-<button onclick="showPage('satellite')">🌍 Satellite View</button>
-<button onclick="resetMap()">📍 Study Area</button>
+<aside class="sidebar left-sidebar">
 
-<h3>FACILITY LAYERS</h3>
+    <h3>NAVIGATION</h3>
 
-<button onclick="loadFacilities('school')">🎓 Education Facilities</button>
-<button onclick="loadFacilities('hospital')">🏥 Health Facilities</button>
-<button onclick="loadFacilities('park')">🌳 Recreational Facilities</button>
-<button onclick="loadFacilities('marketplace')">🛒 Markets</button>
-<button onclick="loadFacilities('restaurant')">🍽 Restaurants</button>
-<button onclick="loadFacilities('bank')">🏦 Banks</button>
-<button onclick="loadFacilities('fuel')">⛽ Fuel Stations</button>
-<button onclick="loadFacilities('place_of_worship')">⛪ Religious Facilities</button>
-<button onclick="loadFacilities('all')">📌 All Facilities</button>
+    <button onclick="resetMap()">
+        Home / Reset Map
+    </button>
 
-<h3>MAP TOOLS</h3>
+    <button onclick="locateUser()">
+        My Location
+    </button>
 
-<button onclick="clearMarkers()">Clear Markers</button>
-<button onclick="resetMap()">Reset Map</button>
+    <button onclick="changeMap('street')">
+        Street Map
+    </button>
 
-</aside>
+    <button onclick="changeMap('satellite')">
+        Satellite View
+    </button>
 
-<!-- HOME PAGE -->
-<section id="home" class="page" style="display:block">
+    <button onclick="changeMap('terrain')">
+        Terrain View
+    </button>
 
-<h2>WELCOME TO WEB GIS PORTAL</h2>
 
-<p>
-Welcome to the interactive Web Geographic Information
-System. This platform provides geographical information
-through OpenStreetMap and satellite imagery.
-</p>
+    <h3>FACILITY LAYERS</h3>
 
-<p>
-The system is designed to display, visualize and explore
-different geographical features and public facilities.
-</p>
+    <button onclick="loadFacilities('all')">
+        All Facilities
+    </button>
 
-<h3>AVAILABLE FACILITIES</h3>
+    <button onclick="loadFacilities('hospital')">
+        Hospitals
+    </button>
 
-<div class="cards">
+    <button onclick="loadFacilities('school')">
+        Schools
+    </button>
 
-<div class="card">
-<h3>Education</h3>
-<p>Schools, colleges and universities.</p>
-</div>
+    <button onclick="loadFacilities('university')">
+        Universities
+    </button>
 
-<div class="card">
-<h3>Healthcare</h3>
-<p>Hospitals and health centres.</p>
-</div>
+    <button onclick="loadFacilities('police')">
+        Police Stations
+    </button>
 
-<div class="card">
-<h3>Recreation</h3>
-<p>Parks and playgrounds.</p>
-</div>
+    <button onclick="loadFacilities('fire_station')">
+        Fire Stations
+    </button>
 
-<div class="card">
-<h3>Commercial</h3>
-<p>Markets, banks and shopping facilities.</p>
-</div>
+    <button onclick="loadFacilities('pharmacy')">
+        Pharmacies
+    </button>
 
-</div>
+    <button onclick="loadFacilities('bank')">
+        Banks
+    </button>
 
-<h3>PROJECT OBJECTIVES</h3>
+    <button onclick="loadFacilities('marketplace')">
+        Markets
+    </button>
 
-<p>
-1. To display geographical information online.
-<br>2. To identify public facilities.
-<br>3. To visualize spatial distribution.
-<br>4. To support land-use planning.
-<br>5. To improve access to spatial information.
-</p>
+    <button onclick="loadFacilities('park')">
+        Parks
+    </button>
 
-</section>
+    <button onclick="loadFacilities('fuel')">
+        Fuel Stations
+    </button>
 
-<!-- ABOUT PAGE -->
-<section id="about" class="page">
+    <button onclick="loadFacilities('restaurant')">
+        Restaurants
+    </button>
 
-<h2>ABOUT THE PROJECT</h2>
+    <button onclick="clearFacilities()">
+        Clear Facilities
+    </button>
 
-<p>
-This Web GIS application provides an interactive
-platform for viewing geographical data and exploring
-different facilities.
-</p>
 
-<h3>TECHNOLOGIES USED</h3>
+    <h3>MAP TOOLS</h3>
 
-<p>HTML - Web page structure.</p>
-<p>CSS - Website design.</p>
-<p>JavaScript - Interactive functions.</p>
-<p>Leaflet - Interactive map display.</p>
-<p>OpenStreetMap - Geographical base map.</p>
-<p>Esri - Satellite imagery.</p>
+    <button onclick="showCoordinates()">
+        Map Coordinates
+    </button>
 
-<h3>APPLICATIONS</h3>
-
-<p>Urban planning and development.</p>
-<p>Facility distribution analysis.</p>
-<p>Environmental management.</p>
-<p>Infrastructure planning.</p>
-
-</section>
-
-<!-- OPENSTREETMAP -->
-<section id="mapPage" class="map-area" style="display:none">
-
-<div class="search">
-<input id="searchInput" placeholder="Search a location">
-<button onclick="searchPlace()">Search</button>
-</div>
-
-<div id="map"></div>
-
-</section>
-
-<!-- SATELLITE IMAGE -->
-<section id="satellite" class="map-area" style="display:none">
-<div id="satelliteMap"></div>
-</section>
-
-<!-- CONTACT PAGE -->
-<section id="contact" class="page">
-
-<h2>CONTACT INFORMATION</h2>
-
-<p>Project: Web GIS Information System</p>
-<p>Institution: Dedan Kimathi University of Technology</p>
-<p>Department: GIS and Remote Sensing</p>
-<p>Location: Kenya</p>
-<p>Email: your-email@example.com</p>
-
-</section>
-
-<!-- RIGHT PANEL -->
-<aside class="right-panel">
-
-<h3>MAP INFORMATION</h3>
-
-<div class="info">
-<b>Project Name</b>
-<p>Web GIS Portal</p>
-</div>
-
-<div class="info">
-<b>Map Source</b>
-<p>OpenStreetMap</p>
-</div>
-
-<div class="info">
-<b>Map Technology</b>
-<p>Leaflet JavaScript</p>
-</div>
-
-<div class="info">
-<b>Study Area</b>
-<p>Eldoret, Uasin Gishu County</p>
-</div>
-
-<h3>MAP LEGEND</h3>
-
-<div class="info">
-<p>🔵 Education</p>
-<p>🔴 Healthcare</p>
-<p>🟢 Recreation</p>
-<p>🟠 Markets</p>
-<p>🟣 Restaurants</p>
-<p>⚫ Banks</p>
-<p>🟤 Fuel Stations</p>
-</div>
-
-<h3>INSTRUCTIONS</h3>
-
-<div class="info">
-Zoom in and out using the map controls.
-Click a facility marker to see its details.
-</div>
+    <button onclick="measureLocation()">
+        Current Map Centre
+    </button>
 
 </aside>
 
+
+<!-- MAP AREA -->
+
+<main class="map-area">
+
+    <div class="search-container">
+
+        <input
+            type="text"
+            id="locationSearch"
+            placeholder="Search any location worldwide..."
+        >
+
+        <button onclick="searchLocation()">
+            Search
+        </button>
+
+    </div>
+
+    <div id="map"></div>
+
+</main>
+
+
+<!-- RIGHT INFORMATION PANEL -->
+
+<aside class="sidebar right-sidebar">
+
+    <h3>MAP INFORMATION</h3>
+
+    <div class="info-card">
+        <strong>Project Name</strong>
+        George GIS Portal
+    </div>
+
+    <div class="info-card">
+        <strong>Map Source</strong>
+        OpenStreetMap
+    </div>
+
+    <div class="info-card">
+        <strong>Map Technology</strong>
+        Leaflet JavaScript
+    </div>
+
+    <div class="info-card">
+        <strong>Initial Study Area</strong>
+        Eldoret, Uasin Gishu County
+    </div>
+
+    <h3>MAP LEGEND</h3>
+
+    <div class="info-card">
+
+        <div class="legend-item">
+            <span>🏥</span> Hospitals
+        </div>
+
+        <div class="legend-item">
+            <span>🏫</span> Schools
+        </div>
+
+        <div class="legend-item">
+            <span>🏦</span> Banks
+        </div>
+
+        <div class="legend-item">
+            <span>🌳</span> Parks
+        </div>
+
+        <div class="legend-item">
+            <span>🛒</span> Markets
+        </div>
+
+    </div>
+
+    <h3>SYSTEM STATUS</h3>
+
+    <div id="status">
+        GIS Portal Ready
+    </div>
+
+    <div class="info-card">
+        <strong>Search Radius</strong>
+        <span id="radiusInfo">5 kilometres</span>
+    </div>
+
+    <div class="info-card">
+        <strong>Facilities Retrieved</strong>
+        <span id="facilityCount">0</span>
+    </div>
+
+    <div class="info-card">
+        <strong>Coordinates</strong>
+        <span id="coordinates">0.5143, 35.2698</span>
+    </div>
+
+</aside>
+
 </div>
+
 
 <footer>
-Web GIS Project | OpenStreetMap | 2026
+    George GIS Portal | GIS and Remote Sensing |
+    OpenStreetMap Data
 </footer>
+
+
+<!-- LEAFLET JAVASCRIPT -->
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
+
 <script>
 
-// STUDY AREA: ELDORET
-const center = [0.5143,35.2698];
+/********************************************************
+ 1. MAP INITIALIZATION
+********************************************************/
 
-// NORMAL OPENSTREETMAP
-const map = L.map('map').setView(center,12);
+const initialCenter = [0.5143, 35.2698];
 
-L.tileLayer(
-'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-{
-attribution:'© OpenStreetMap contributors'
-}).addTo(map);
+const map = L.map('map').setView(initialCenter, 12);
 
-// SATELLITE MAP
-const satelliteMap = L.map('satelliteMap').setView(center,12);
 
-L.tileLayer(
-'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-{
-attribution:'Tiles © Esri'
-}).addTo(satelliteMap);
+/********************************************************
+ 2. MAP BACKGROUND LAYERS
+********************************************************/
 
-// FACILITY MARKERS
+const streetLayer = L.tileLayer(
+    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }
+);
+
+const satelliteLayer = L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    {
+        maxZoom: 19,
+        attribution: 'Tiles &copy; Esri'
+    }
+);
+
+const terrainLayer = L.tileLayer(
+    'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+    {
+        maxZoom: 17,
+        attribution: '&copy; OpenTopoMap contributors'
+    }
+);
+
+
+// Default map
+streetLayer.addTo(map);
+
+
+/********************************************************
+ 3. FACILITY MARKER LAYER
+********************************************************/
+
 const markers = L.layerGroup().addTo(map);
 
-// PAGE NAVIGATION
-function showPage(id,btn) {
 
-    document.querySelectorAll('.page,.map-area')
-    .forEach(element => element.style.display='none');
+/********************************************************
+ 4. MAP BACKGROUND SWITCHING
+********************************************************/
 
-    document.getElementById(id).style.display='block';
+function changeMap(type) {
 
-    if(btn) {
-        document.querySelectorAll('nav button')
-        .forEach(button => button.classList.remove('active'));
+    map.removeLayer(streetLayer);
+    map.removeLayer(satelliteLayer);
+    map.removeLayer(terrainLayer);
 
-        btn.classList.add('active');
+    if (type === 'street') {
+        streetLayer.addTo(map);
     }
 
-    setTimeout(() => {
-        if(id==='mapPage') map.invalidateSize();
-        if(id==='satellite') satelliteMap.invalidateSize();
-    },200);
+    else if (type === 'satellite') {
+        satelliteLayer.addTo(map);
+    }
+
+    else if (type === 'terrain') {
+        terrainLayer.addTo(map);
+    }
+
+    updateStatus('Map background changed to ' + type);
+
 }
 
-// RESET MAP
+
+/********************************************************
+ 5. STATUS DISPLAY
+********************************************************/
+
+function updateStatus(message) {
+
+    document.getElementById('status').textContent =
+        message;
+
+}
+
+
+/********************************************************
+ 6. RESET MAP
+********************************************************/
+
 function resetMap() {
-    showPage('mapPage');
-    map.setView(center,12);
+
+    map.setView(initialCenter, 12);
+
+    markers.clearLayers();
+
+    document.getElementById('facilityCount').textContent = 0;
+
+    updateStatus('Map reset to Eldoret, Uasin Gishu');
+
 }
 
-/************************************************************
- IMPROVED FACILITIES RETRIEVAL
- GEORGE GIS PORTAL
- DATA SOURCE: OPENSTREETMAP OVERPASS API
- STUDY AREA: ELDORET, UASIN GISHU COUNTY
-************************************************************/
+
+/********************************************************
+ 7. LOCATION SEARCH
+********************************************************/
+
+async function searchLocation() {
+
+    const searchText =
+        document.getElementById('locationSearch').value.trim();
+
+    if (!searchText) {
+
+        alert('Please enter a location.');
+
+        return;
+    }
+
+    updateStatus('Searching for location...');
+
+    try {
+
+        const url =
+            'https://nominatim.openstreetmap.org/search?' +
+            new URLSearchParams({
+                q: searchText,
+                format: 'jsonv2',
+                limit: 1
+            });
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error('Location search HTTP ' + response.status);
+        }
+
+        const results = await response.json();
+
+        if (!results.length) {
+
+            alert('Location not found.');
+
+            updateStatus('Location not found.');
+
+            return;
+        }
+
+        const place = results[0];
+
+        const lat = Number(place.lat);
+        const lon = Number(place.lon);
+
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+            throw new Error('Invalid coordinates returned.');
+        }
+
+        map.setView([lat, lon], 14);
+
+        L.marker([lat, lon])
+            .bindPopup(
+                document.createTextNode(place.display_name)
+            )
+            .addTo(map)
+            .openPopup();
+
+        updateCoordinates(lat, lon);
+
+        updateStatus('Location found: ' + place.display_name);
+
+    }
+
+    catch (error) {
+
+        console.error('Location search error:', error);
+
+        updateStatus('Location search failed: ' + error.message);
+
+        alert('Unable to search location. Please try again later.');
+
+    }
+
+}
+
+
+/********************************************************
+ 8. ENTER KEY SEARCH
+********************************************************/
+
+document.getElementById('locationSearch')
+    .addEventListener('keydown', function(event) {
+
+        if (event.key === 'Enter') {
+            searchLocation();
+        }
+
+    });
+
+
+/********************************************************
+ 9. UPDATE COORDINATES
+********************************************************/
+
+function updateCoordinates(lat, lon) {
+
+    document.getElementById('coordinates').textContent =
+        lat.toFixed(5) + ', ' + lon.toFixed(5);
+
+}
+
+
+/********************************************************
+ 10. MAP COORDINATE DISPLAY
+********************************************************/
+
+function showCoordinates() {
+
+    const center = map.getCenter();
+
+    updateCoordinates(center.lat, center.lng);
+
+    alert(
+        'Latitude: ' + center.lat.toFixed(6) +
+        '\nLongitude: ' + center.lng.toFixed(6)
+    );
+
+}
+
+
+/********************************************************
+ 11. CURRENT MAP CENTRE
+********************************************************/
+
+function measureLocation() {
+
+    const center = map.getCenter();
+
+    updateCoordinates(center.lat, center.lng);
+
+    updateStatus(
+        'Map centre: ' +
+        center.lat.toFixed(5) + ', ' +
+        center.lng.toFixed(5)
+    );
+
+}
+
+
+/********************************************************
+ 12. USER LOCATION
+********************************************************/
+
+function locateUser() {
+
+    if (!navigator.geolocation) {
+
+        alert('Your browser does not support geolocation.');
+
+        return;
+    }
+
+    updateStatus('Finding your location...');
+
+    navigator.geolocation.getCurrentPosition(
+
+        function(position) {
+
+            const lat = position.coords.latitude;
+
+            const lon = position.coords.longitude;
+
+            map.setView([lat, lon], 15);
+
+            L.marker([lat, lon])
+                .bindPopup('Your current location')
+                .addTo(map)
+                .openPopup();
+
+            updateCoordinates(lat, lon);
+
+            updateStatus('Your location found.');
+
+        },
+
+        function(error) {
+
+            console.error('Geolocation error:', error);
+
+            updateStatus(
+                'Unable to retrieve your location: ' + error.message
+            );
+
+            alert(
+                'Location access failed. Allow location permission ' +
+                'in your browser and try again.'
+            );
+
+        },
+
+        {
+            enableHighAccuracy: true,
+            timeout: 15000
+        }
+
+    );
+
+}
+
+
+/********************************************************
+ 13. FACILITY RETRIEVAL
+********************************************************/
 
 async function loadFacilities(type) {
 
-    showPage('mapPage');
+    // Prevent duplicate requests
+    if (window.facilityRequestRunning) {
+        updateStatus('A facility search is already running.');
+        return;
+    }
 
-    // Clear previously displayed facilities
+    window.facilityRequestRunning = true;
+
     markers.clearLayers();
 
-    // Search centre: Eldoret
-    const lat = 0.5143;
-    const lon = 35.2698;
+    updateStatus('Retrieving facilities...');
 
-    // Search radius: 20 kilometres
-    const radius = 20000;
+    document.getElementById('facilityCount').textContent = 'Loading...';
 
-    // Prepare facility filters
-    let filter = '';
+    // Search around the current map centre
+    const center = map.getCenter();
 
-    if (type === 'all') {
+    const lat = center.lat;
 
-        filter = `
+    const lon = center.lng;
+
+    // 5 km search radius
+    const radius = 5000;
+
+    const categoryFilters = {
+
+        all: `
             nwr["amenity"](around:${radius},${lat},${lon});
-            nwr["leisure"](around:${radius},${lat},${lon});
+            nwr["leisure"~"park|playground"](around:${radius},${lat},${lon});
             nwr["shop"="marketplace"](around:${radius},${lat},${lon});
-        `;
+        `,
 
-    } else if (type === 'park') {
+        park: `
+            nwr["leisure"~"park|playground"](around:${radius},${lat},${lon});
+        `,
 
-        filter = `
-            nwr["leisure"~"park|playground"]
-            (around:${radius},${lat},${lon});
-        `;
+        marketplace: `
+            nwr["shop"="marketplace"](around:${radius},${lat},${lon});
+        `,
 
-    } else if (type === 'marketplace') {
+        hospital: `
+            nwr["amenity"="hospital"](around:${radius},${lat},${lon});
+        `,
 
-        filter = `
-            nwr["shop"="marketplace"]
-            (around:${radius},${lat},${lon});
-        `;
+        school: `
+            nwr["amenity"="school"](around:${radius},${lat},${lon});
+        `,
 
-    } else {
+        university: `
+            nwr["amenity"="university"](around:${radius},${lat},${lon});
+        `,
 
-        filter = `
-            nwr["amenity"="${type}"]
-            (around:${radius},${lat},${lon});
-        `;
+        police: `
+            nwr["amenity"="police"](around:${radius},${lat},${lon});
+        `,
+
+        fire_station: `
+            nwr["amenity"="fire_station"](around:${radius},${lat},${lon});
+        `,
+
+        pharmacy: `
+            nwr["amenity"="pharmacy"](around:${radius},${lat},${lon});
+        `,
+
+        bank: `
+            nwr["amenity"="bank"](around:${radius},${lat},${lon});
+        `,
+
+        fuel: `
+            nwr["amenity"="fuel"](around:${radius},${lat},${lon});
+        `,
+
+        restaurant: `
+            nwr["amenity"="restaurant"](around:${radius},${lat},${lon});
+        `
+
+    };
+
+
+    if (!categoryFilters[type]) {
+
+        updateStatus('Unknown facility category.');
+
+        window.facilityRequestRunning = false;
+
+        return;
     }
 
 
-    // Construct Overpass API query
     const query = `
-        [out:json][timeout:45];
-
+        [out:json][timeout:30];
         (
-            ${filter}
+            ${categoryFilters[type]}
         );
-
-        out center;
+        out center tags;
     `;
 
 
-    // Alternative Overpass API servers
     const servers = [
 
         'https://overpass-api.de/api/interpreter',
@@ -552,267 +878,287 @@ async function loadFacilities(type) {
 
 
     let data = null;
+
     let errors = [];
 
 
-    // Try each server until one responds
-    for (const server of servers) {
+    try {
 
-        const controller = new AbortController();
+        // Try each server
+        for (const server of servers) {
 
-        const timeout = setTimeout(
-            () => controller.abort(),
-            50000
-        );
+            const controller = new AbortController();
 
-        try {
-
-            console.log('Trying facility server:', server);
-
-            const response = await fetch(server, {
-
-                method: 'POST',
-
-                headers: {
-                    'Content-Type':
-                    'application/x-www-form-urlencoded;charset=UTF-8'
-                },
-
-                body: new URLSearchParams({
-                    data: query
-                }),
-
-                signal: controller.signal
-
-            });
-
-
-            if (!response.ok) {
-
-                throw new Error(
-                    'Server HTTP error: ' + response.status
-                );
-
-            }
-
-
-            const resultText = await response.text();
-
-            let result;
+            const timer = setTimeout(
+                () => controller.abort(),
+                35000
+            );
 
             try {
 
-                result = JSON.parse(resultText);
+                console.log('Trying:', server);
 
-            } catch (parseError) {
+                const response = await fetch(server, {
 
-                throw new Error(
-                    'Server returned invalid JSON data'
-                );
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type':
+                        'application/x-www-form-urlencoded;charset=UTF-8'
+                    },
+
+                    body: new URLSearchParams({
+                        data: query
+                    }),
+
+                    signal: controller.signal
+
+                });
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        'HTTP ' + response.status
+                    );
+
+                }
+
+
+                const result = await response.json();
+
+                if (!Array.isArray(result.elements)) {
+
+                    throw new Error(
+                        'Invalid response from facility service'
+                    );
+
+                }
+
+                data = result;
+
+                break;
 
             }
 
+            catch (error) {
 
-            if (!Array.isArray(result.elements)) {
+                console.error('Overpass server error:', server, error);
 
-                throw new Error(
-                    'Invalid facility data returned'
-                );
+                errors.push(server + ': ' + error.message);
 
             }
 
+            finally {
 
-            data = result;
+                clearTimeout(timer);
 
-            console.log('Facility server connected:', server);
-
-            break;
-
-
-        } catch (error) {
-
-            errors.push({
-                server: server,
-                message: error.message
-            });
-
-            console.error(
-                'Facility server failed:',
-                server,
-                error
-            );
-
-        } finally {
-
-            clearTimeout(timeout);
+            }
 
         }
 
+
+        // All servers failed
+        if (!data) {
+
+            throw new Error(errors.join(' | '));
+
+        }
+
+
+        // Process facilities
+        let count = 0;
+
+        const seen = new Set();
+
+        data.elements.forEach(place => {
+
+            const latitude =
+                place.lat ?? place.center?.lat;
+
+            const longitude =
+                place.lon ?? place.center?.lon;
+
+
+            if (
+                !Number.isFinite(latitude) ||
+                !Number.isFinite(longitude)
+            ) {
+                return;
+            }
+
+
+            // Avoid duplicate OSM elements
+            const uniqueID = place.type + '-' + place.id;
+
+            if (seen.has(uniqueID)) {
+                return;
+            }
+
+            seen.add(uniqueID);
+
+
+            const tags = place.tags || {};
+
+            const name =
+                tags.name ||
+                tags['name:en'] ||
+                'Unnamed Facility';
+
+
+            const category =
+                tags.amenity ||
+                tags.leisure ||
+                tags.shop ||
+                type;
+
+
+            // Safe popup
+            const popup = document.createElement('div');
+
+            const title = document.createElement('strong');
+
+            title.textContent = name;
+
+            const categoryInfo = document.createElement('p');
+
+            categoryInfo.textContent =
+                'Category: ' + category;
+
+            const coordinatesInfo = document.createElement('p');
+
+            coordinatesInfo.textContent =
+                'Latitude: ' + latitude.toFixed(5) +
+                ', Longitude: ' + longitude.toFixed(5);
+
+
+            popup.append(
+                title,
+                categoryInfo,
+                coordinatesInfo
+            );
+
+
+            L.marker([latitude, longitude])
+                .bindPopup(popup)
+                .addTo(markers);
+
+            count++;
+
+        });
+
+
+        document.getElementById('facilityCount').textContent = count;
+
+        document.getElementById('radiusInfo').textContent =
+            '5 kilometres';
+
+
+        updateCoordinates(lat, lon);
+
+        updateStatus(
+            count + ' facilities retrieved successfully.'
+        );
+
+
+        if (count === 0) {
+
+            alert(
+                'No mapped facilities found within 5 km. ' +
+                'Try another category or location.'
+            );
+
+        }
+
+        console.log('Facility results:', count);
+
     }
 
+    catch (error) {
 
-    // Stop if all servers fail
-    if (!data) {
+        console.error('Facility retrieval error:', error);
 
-        console.error('All facility servers failed:', errors);
+        document.getElementById('facilityCount').textContent = '0';
+
+        updateStatus(
+            'Facility retrieval failed. Check network access or try later.'
+        );
 
         alert(
             'Unable to retrieve facilities. ' +
-            'The OpenStreetMap facility service may be unavailable. ' +
+            'The external facility service may be busy or unavailable. ' +
             'Please try again later.'
         );
 
-        return;
-
     }
 
+    finally {
 
-    // Process retrieved facilities
-    let count = 0;
-
-    data.elements.forEach(place => {
-
-        const latitude =
-            place.lat ?? place.center?.lat;
-
-        const longitude =
-            place.lon ?? place.center?.lon;
-
-
-        // Skip facilities without coordinates
-        if (
-            latitude == null ||
-            longitude == null
-        ) {
-            return;
-        }
-
-
-        const tags = place.tags || {};
-
-        const name =
-            tags.name ||
-            tags['name:en'] ||
-            'Unnamed Facility';
-
-
-        // Identify actual facility category
-        const category =
-            tags.amenity ||
-            tags.leisure ||
-            tags.shop ||
-            type;
-
-
-        // Create popup safely
-        const popup = document.createElement('div');
-
-        const heading = document.createElement('b');
-
-        heading.textContent = name;
-
-        const categoryText = document.createElement('p');
-
-        categoryText.textContent =
-            'Category: ' + category;
-
-        const locationText = document.createElement('p');
-
-        locationText.textContent =
-            'Location: ' +
-            latitude.toFixed(5) +
-            ', ' +
-            longitude.toFixed(5);
-
-
-        popup.append(
-            heading,
-            categoryText,
-            locationText
-        );
-
-
-        // Add facility marker to map
-        L.marker([
-            latitude,
-            longitude
-        ])
-        .bindPopup(popup)
-        .addTo(markers);
-
-
-        count++;
-
-    });
-
-
-    // Zoom to Eldoret search centre
-    map.setView([lat, lon], 12);
-
-
-    // Display results
-    console.log('Facilities retrieved:', count);
-
-    if (count === 0) {
-
-        alert(
-            'No facilities were found within 20 km of Eldoret.'
-        );
-
-    } else {
-
-        console.log(
-            count + ' facilities loaded successfully.'
-        );
+        window.facilityRequestRunning = false;
 
     }
 
 }
 
 
-// CLEAR MARKERS
-function clearMarkers() {
+/********************************************************
+ 14. CLEAR FACILITIES
+********************************************************/
+
+function clearFacilities() {
+
     markers.clearLayers();
+
+    document.getElementById('facilityCount').textContent = '0';
+
+    updateStatus('Facility markers cleared.');
+
 }
 
-// SEARCH LOCATION
-async function searchPlace() {
 
-    const place = document.getElementById('searchInput').value;
+/********************************************************
+ 15. MAP MOVEMENT EVENTS
+********************************************************/
 
-    if(!place) {
-        alert('Enter a location');
-        return;
-    }
+map.on('moveend', function() {
 
-    try {
+    const center = map.getCenter();
 
-        const response = await fetch(
-        'https://nominatim.openstreetmap.org/search?format=json&q='+
-        encodeURIComponent(place+', Kenya')
-        );
+    updateCoordinates(center.lat, center.lng);
 
-        const data = await response.json();
+});
 
-        if(data.length===0) {
-            alert('Location not found');
-            return;
-        }
 
-        const lat = Number(data[0].lat);
-        const lon = Number(data[0].lon);
+/********************************************************
+ 16. MAP CLICK COORDINATES
+********************************************************/
 
-        map.setView([lat,lon],15);
+map.on('click', function(event) {
 
-        L.marker([lat,lon])
-        .addTo(map)
-        .bindPopup(data[0].display_name)
-        .openPopup();
+    const lat = event.latlng.lat;
 
-    } catch(error) {
-        alert('Search failed');
-    }
-}
+    const lon = event.latlng.lng;
+
+    updateCoordinates(lat, lon);
+
+    L.popup()
+        .setLatLng(event.latlng)
+        .setContent(
+            'Latitude: ' + lat.toFixed(6) +
+            '<br>Longitude: ' + lon.toFixed(6)
+        )
+        .openOn(map);
+
+});
+
+
+/********************************************************
+ 17. INITIAL STATUS
+********************************************************/
+
+updateStatus('George GIS Portal successfully initialized.');
+
+console.log('George GIS Portal loaded successfully.');
 
 </script>
 
